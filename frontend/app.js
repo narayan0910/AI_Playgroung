@@ -157,6 +157,26 @@ async function sendMessage() {
   }
 }
 
+/* ── CHAT — load history ─────────────────────────────────────────────────── */
+async function loadChatHistory() {
+  try {
+    const res = await fetch(`${API}/api/chats`);
+    const data = await res.json();
+    
+    if (data.length > 0) {
+      const welcome = document.getElementById('welcome-state');
+      if (welcome) welcome.remove();
+      
+      data.forEach(msg => {
+        appendBubble(msg.role, msg.content, msg.model, msg.fallback);
+        chatHistory.push({ role: msg.role, content: msg.content });
+      });
+    }
+  } catch (err) {
+    console.error('Failed to load chat history:', err);
+  }
+}
+
 /* ── CHAT — clear ────────────────────────────────────────────────────────── */
 function clearChat() {
   chatHistory = [];
@@ -298,5 +318,6 @@ function showToast(msg, type = 'success') {
 document.addEventListener('DOMContentLoaded', () => {
   refreshStatus();
   loadConfig();
+  loadChatHistory();
   setInterval(refreshStatus, 15000); // poll every 15s
 });
